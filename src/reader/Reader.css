@@ -1,0 +1,344 @@
+/* ——— Читалка ———
+ * Поки що тема читання повторює тему застосунку (світла — біла сторінка,
+ * темна — «Нічна»). На етапі 2 тут з'являться теми «Папір», «Сепія», «Спокійна», «Чорна».
+ */
+.reader {
+  --r-bg: #ffffff;
+  --r-text: #1d1d1f;
+  --r-text-2: rgba(29, 29, 31, 0.5);
+  --r-bar: rgba(250, 250, 250, 0.86);
+  /* поля сторінки: щонайменше 24 px, або більше, якщо є виріз (у горизонтальному положенні) */
+  --m: max(26px, var(--safe-left), var(--safe-right));
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: transparent;
+  color: var(--r-text);
+  transition: background-color 0.18s ease;
+  touch-action: none;
+}
+
+.reader--dark {
+  --r-bg: #121212;
+  --r-text: #d4d4d4;
+  --r-text-2: rgba(212, 212, 212, 0.45);
+  --r-bar: rgba(30, 30, 30, 0.86);
+}
+
+.reader.is-revealed {
+  background: var(--r-bg);
+}
+
+.reader__page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.reader.is-revealed .reader__page {
+  opacity: 1;
+}
+
+.reader__running-head {
+  position: absolute;
+  top: calc(var(--safe-top) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 70%;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--r-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader__viewport {
+  position: absolute;
+  top: calc(var(--safe-top) + 42px);
+  bottom: calc(var(--safe-bottom) + 38px);
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/*
+ * Серце пагінації: одна колонка завширшки з область тексту і фіксованою висотою.
+ * Текст, що не влазить, браузер переносить у наступні колонки праворуч —
+ * це і є наші сторінки. Проміжок між колонками = поле справа + поле зліва,
+ * тож крок сторінки дорівнює ширині екрана.
+ */
+.reader__content {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--m);
+  width: calc(100% - var(--m) * 2);
+  column-count: 1;
+  column-gap: calc(var(--m) * 2);
+  column-fill: auto;
+  will-change: transform;
+
+  font-family: var(--font-reading);
+  font-size: 19px;
+  line-height: 1.55;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  orphans: 2;
+  widows: 2;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  transition: opacity 0.15s ease;
+}
+
+.reader__content p {
+  margin: 0;
+  text-indent: 1.4em;
+}
+
+/* без відступу першого рядка після заголовка, на початку розділу та після картинки */
+.reader__content > p:first-child,
+.reader__content :is(h1, h2, h3, h4, h5, h6, hr, .img, blockquote, ul, ol, pre) + p,
+.reader__content p.img,
+.reader__content p.caption,
+.reader__content blockquote p:first-child {
+  text-indent: 0;
+}
+
+.reader__content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.8em 0 1.1em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  break-after: avoid;
+  break-inside: avoid;
+  text-wrap: balance;
+}
+
+/* Початок розділу — з відступом згори, як у друкованій книжці */
+.reader__content > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 3.2em;
+}
+
+.reader__content h1 {
+  font-size: 1.45em;
+}
+.reader__content h2 {
+  font-size: 1.3em;
+}
+.reader__content h3 {
+  font-size: 1.12em;
+}
+.reader__content :is(h4, h5, h6) {
+  font-size: 1em;
+}
+
+/* Перші слова після заголовка розділу — капітеллю */
+.reader__content > :is(h1, h2, h3):first-child + p::first-line {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+}
+
+.reader__content blockquote {
+  margin: 0.9em 0 0.9em 1.2em;
+  font-size: 0.95em;
+}
+
+.reader__content :is(ul, ol) {
+  margin: 0.6em 0;
+  padding-left: 1.4em;
+}
+
+.reader__content pre {
+  white-space: pre-wrap;
+  font-size: 0.82em;
+  text-align: left;
+}
+
+.reader__content hr {
+  border: 0;
+  margin: 1.1em 0;
+  text-align: center;
+  overflow: visible;
+  height: auto;
+}
+
+.reader__content hr::after {
+  content: '* * *';
+  letter-spacing: 0.4em;
+  color: var(--r-text-2);
+}
+
+.reader__content p.img {
+  margin: 0.8em 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.reader__content img {
+  max-width: 100%;
+  max-height: 92cqh;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.reader--dark .reader__content img {
+  filter: brightness(0.88);
+}
+
+.reader__content .caption {
+  font-size: 0.85em;
+  text-align: center;
+  color: var(--r-text-2);
+}
+
+.reader__content sup,
+.reader__content sub {
+  line-height: 0;
+  font-size: 0.7em;
+}
+
+.reader__footer {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 12px);
+  left: var(--m);
+  right: var(--m);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-text-2);
+  pointer-events: none;
+}
+
+/* ——— Панелі (тап по центру) ——— */
+.reader__chrome {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.reader__chrome.is-visible {
+  opacity: 1;
+}
+
+.reader__chrome.is-visible > * {
+  pointer-events: auto;
+}
+
+.reader__topbar,
+.reader__bottombar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--r-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--r-text);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.reader__topbar {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--safe-top) 8px 0;
+  height: calc(var(--safe-top) + 48px);
+  transform: translateY(-8px);
+}
+
+.reader__topbar-title {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader__btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.reader__btn:active {
+  background: rgba(127, 127, 127, 0.2);
+}
+
+.reader__bottombar {
+  bottom: 0;
+  padding: 14px var(--m) calc(var(--safe-bottom) + 12px);
+  transform: translateY(8px);
+}
+
+.reader__chrome.is-visible .reader__topbar,
+.reader__chrome.is-visible .reader__bottombar {
+  transform: none;
+}
+
+.reader__bottombar input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.reader__bottombar-info {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-text-2);
+}
+
+.toc-row.is-current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Обкладинка, що летить з бібліотеки */
+.reader__fly {
+  position: fixed;
+  z-index: 150;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 12px 12px;
+}
+
+.finish__cover {
+  width: 110px;
+  margin-bottom: 14px;
+}
+
+.finish h2 {
+  margin: 6px 0;
+  font-size: 22px;
+}
+
+.finish p {
+  margin: 0 0 18px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.4;
+}

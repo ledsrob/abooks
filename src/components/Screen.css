@@ -1,0 +1,124 @@
+.screen {
+  --collapse: 0;
+  --pull: 0;
+  position: absolute;
+  inset: 0;
+  animation: screen-in 0.22s var(--ease-out);
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Верхня панель: спершу прозора, при прокручуванні — з розмиттям і компактним заголовком */
+.screen__bar {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(44px + var(--safe-top));
+  padding: var(--safe-top) calc(var(--page-x) - 4px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.screen__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+  opacity: var(--collapse);
+}
+
+.screen__bar-title {
+  position: absolute;
+  left: 50%;
+  bottom: 11px;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: var(--collapse);
+  pointer-events: none;
+}
+
+.screen__bar-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.screen__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-top: calc(44px + var(--safe-top));
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+}
+
+.screen__large-title {
+  margin: 0;
+  padding: 2px var(--page-x) 8px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.37px;
+  line-height: 41px;
+  transform-origin: left center;
+  transform: scale(calc(1 + var(--pull) * 0.0015));
+  opacity: calc(1 - var(--collapse));
+}
+
+.screen__content {
+  padding-bottom: 8px;
+}
+
+/* Кругла кнопка в панелі (+, сонце/місяць…) */
+.bar-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--spring);
+}
+
+.bar-button:active {
+  background: var(--fill);
+  transform: scale(0.92);
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 26px var(--page-x) 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+}
+
+.section-title small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-2);
+}

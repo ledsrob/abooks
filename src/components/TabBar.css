@@ -1,0 +1,40 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px var(--safe-right) calc(var(--safe-bottom) + 2px) var(--safe-left);
+  min-height: calc(var(--tabbar-h) + var(--safe-bottom));
+  background: var(--bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--separator);
+}
+
+.tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  color: var(--text-2);
+  transition: color 0.2s ease;
+}
+
+.tabbar__item svg {
+  transition: transform 0.25s var(--spring);
+}
+
+.tabbar__item:active svg {
+  transform: scale(0.9);
+}
+
+.tabbar__item.is-active {
+  color: var(--accent);
+}

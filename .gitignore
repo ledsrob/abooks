@@ -1,0 +1,7 @@
+node_modules
+dist
+dev-dist
+dev-samples
+*.local
+.DS_Store
+Thumbs.db

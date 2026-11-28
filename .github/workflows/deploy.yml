@@ -1,0 +1,61 @@
+# Автоматична публікація ABooks на GitHub Pages після кожного push у main.
+# Налаштування в GitHub (один раз): Settings → Pages → Source: «GitHub Actions».
+name: Публікація на GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # дозволяє запустити вручну з вкладки Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Якщо швидко зробити кілька push — публікується лише останній
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v4
+
+      - name: Встановити Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Встановити залежності
+        run: npm ci
+
+      # На етапі 3 тут з'явиться крок перевірки catalog.json
+
+      - name: Зібрати застосунок
+        run: npm run build
+        env:
+          # Сайт живе за адресою https://<користувач>.github.io/<репозиторій>/
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - name: Налаштувати Pages
+        uses: actions/configure-pages@v5
+
+      - name: Завантажити збірку
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Опублікувати
+        id: deployment
+        uses: actions/deploy-pages@v4

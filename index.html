@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover: контент заходить під виріз і нижню смужку iPhone,
+         а відступи ми додаємо самі через env(safe-area-inset-*) -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>ABooks</title>
+    <meta name="description" content="Читалка книжок для друзів" />
+
+    <!-- iOS: запуск з початкового екрана як окремий застосунок -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ABooks" />
+    <!-- "default": статус-бар бере колір з theme-color; ми міняємо його разом з темою -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+
+    <!--
+      Тема застосовується ДО першого малювання сторінки, щоб у темній темі
+      не було білого спалаху. Скрипт навмисно маленький і синхронний.
+    -->
+    <script>
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('abooks.theme') || 'system'
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          root.dataset.theme = dark ? 'dark' : 'light'
+          root.style.colorScheme = dark ? 'dark' : 'light'
+          root.style.backgroundColor = dark ? '#000000' : '#ffffff'
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', dark ? '#000000' : '#ffffff')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
